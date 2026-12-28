@@ -1,0 +1,48 @@
+{
+  "name": "flowforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Durable, multi-tenant workflow engine for HR & finance approvals on PostgreSQL",
+  "type": "module",
+  "packageManager": "pnpm@9.15.2",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "up": "docker compose -f infra/docker-compose.yml up -d",
+    "down": "docker compose -f infra/docker-compose.yml down",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "chaos": "tsx tests/chaos/run.ts",
+    "bench": "tsx tests/bench/throughput.ts",
+    "clock": "tsx scripts/clock.ts",
+    "typecheck": "tsc -p tsconfig.json && pnpm --filter @flowforge/web typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "@playwright/test": "1.49.1",
+    "@testcontainers/postgresql": "10.16.0",
+    "@types/node": "20.17.10",
+    "@types/pg": "8.11.10",
+    "eslint": "9.17.0",
+    "pg": "8.13.1",
+    "prettier": "3.8.1",
+    "tsx": "4.19.2",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.18.2",
+    "vitest": "2.1.8"
+  },
+  "dependencies": {
+    "@flowforge/dsl": "workspace:*",
+    "@flowforge/engine": "workspace:*",
+    "@flowforge/fake-hrms": "workspace:*",
+    "argon2": "0.41.1",
+    "zod": "3.24.1"
+  }
+}

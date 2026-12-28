@@ -1,0 +1,17 @@
+{
+  "name": "@flowforge/fake-hrms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fake HRMS used by demos and tests: idempotency-key aware, records every side effect, injectable faults",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2"
+  }
+}

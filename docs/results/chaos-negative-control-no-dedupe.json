@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-24T17:50:55.281Z",
+  "machine": "2 vCPU, linux, node v22.23.5",
+  "config": {
+    "INSTANCES": 1000,
+    "WORKERS": 4,
+    "KILL_MIN": 2000,
+    "KILL_MAX": 5000,
+    "FAIL_RATE": 0.05,
+    "hrms_latency_ms": 150,
+    "hrms_dedupe": false,
+    "worker_concurrency": 3,
+    "lease_s": 5
+  },
+  "elapsed_s": 66.4,
+  "kills": 17,
+  "worker_processes_used": 21,
+  "instance_status": {
+    "COMPLETED": 1000
+  },
+  "hrms": {
+    "requests": 4263,
+    "effects": 4028,
+    "idempotent_replays": 0,
+    "injected_failures": 218
+  },
+  "engine": {
+    "retries_recorded": 218,
+    "successful_step_executions": 6000,
+    "distinct_workers_committing": 18
+  },
+  "effect_check": {
+    "expected": 4000,
+    "missing": 0,
+    "duplicated": 28,
+    "foreign": 0
+  },
+  "checks": {
+    "all_completed": true,
+    "effects_exactly_once": false,
+    "no_orphan_running_tasks": true,
+    "no_duplicate_step_commits": true
+  },
+  "passed": false
+}

@@ -1,0 +1,76 @@
+{
+  "key": "leave_request",
+  "name": "Leave Request",
+  "version": 1,
+  "description": "Manager approval (48h SLA, escalates to skip-level), HR approval for > 5 days, balance deduction with compensation, parallel notifications.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "employee_id": { "type": "string", "title": "Employee email", "format": "email" },
+      "days": { "type": "number", "title": "Days", "minimum": 0.5, "maximum": 60 },
+      "start_date": { "type": "string", "title": "Start date", "format": "date" },
+      "reason": { "type": "string", "title": "Reason" }
+    },
+    "required": ["employee_id", "days"]
+  },
+  "start": "manager_approval",
+  "steps": {
+    "manager_approval": {
+      "type": "human_task",
+      "title": "Approve leave request",
+      "assignee": { "role": "manager_of", "of": "$.input.employee_id" },
+      "form": { "fields": [{ "name": "comment", "type": "textarea", "label": "Comment" }] },
+      "outcomes": ["approved", "rejected"],
+      "sla": { "after": "PT48H", "action": "escalate", "to": { "role": "skip_level_of", "of": "$.input.employee_id" } },
+      "next": { "approved": "check_long_leave", "rejected": "notify_rejected" }
+    },
+    "check_long_leave": {
+      "type": "condition",
+      "expr": { ">": [{ "var": "input.days" }, 5] },
+      "next": { "true": "hr_approval", "false": "deduct_balance" }
+    },
+    "hr_approval": {
+      "type": "human_task",
+      "title": "HR approval for long leave",
+      "assignee": { "role": "hr" },
+      "outcomes": ["approved", "rejected"],
+      "next": { "approved": "deduct_balance", "rejected": "notify_rejected" }
+    },
+    "deduct_balance": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/leave-balance/deduct",
+      "body": { "employee_id": "$.input.employee_id", "days": "$.input.days" },
+      "retry": { "max_attempts": 5, "backoff": "exponential", "initial": "PT2S" },
+      "compensate": "restore_balance",
+      "next": "parallel_notify"
+    },
+    "parallel_notify": {
+      "type": "parallel",
+      "branches": ["email_employee", "notify_payroll"],
+      "join": "all",
+      "next": "done"
+    },
+    "email_employee": { "type": "email", "to": "$.input.employee_id", "template": "leave_approved" },
+    "notify_payroll": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/payroll/events",
+      "body": { "type": "leave", "employee_id": "$.input.employee_id", "days": "$.input.days" }
+    },
+    "restore_balance": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/leave-balance/restore",
+      "body": { "employee_id": "$.input.employee_id", "days": "$.input.days" }
+    },
+    "notify_rejected": {
+      "type": "email",
+      "to": "$.input.employee_id",
+      "template": "leave_rejected",
+      "next": "rejected"
+    },
+    "done": { "type": "end" },
+    "rejected": { "type": "end", "result": { "approved": false } }
+  }
+}

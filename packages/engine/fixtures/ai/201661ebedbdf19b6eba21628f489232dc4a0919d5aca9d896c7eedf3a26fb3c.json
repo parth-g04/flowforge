@@ -1,0 +1,24 @@
+{
+  "file": "lunch_cafe.txt",
+  "note": "Hand-authored fixture in the OpenAI chat.completions format (not captured from a live model). Re-record with AI_MODE=record.",
+  "response": {
+    "id": "chatcmpl-fixture-2",
+    "object": "chat.completion",
+    "model": "llama-3.3-70b-versatile",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"merchant\": \"Cafe Madras\", \"date\": \"2026-03-15\", \"total_amount\": 1180.0, \"currency\": \"INR\", \"category\": \"meals\", \"confidence\": 0.97}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 412,
+      "completion_tokens": 48,
+      "total_tokens": 460
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "key": "expense_reimbursement",
+  "name": "Expense Reimbursement",
+  "version": 1,
+  "description": "AI extracts receipt fields (manual entry when confidence is low); totals above 5000 need finance approval before the manager.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "employee_id": { "type": "string", "title": "Employee email", "format": "email" },
+      "receipt_file_id": { "type": "string", "title": "Receipt", "format": "file" },
+      "description": { "type": "string", "title": "What was this for?" }
+    },
+    "required": ["employee_id", "receipt_file_id"]
+  },
+  "start": "extract_receipt",
+  "steps": {
+    "extract_receipt": {
+      "type": "ai_extract",
+      "file": "$.input.receipt_file_id",
+      "schema": "receipt",
+      "min_confidence": 0.8,
+      "fallback": "manual_entry",
+      "save_as": "expense",
+      "retry": { "max_attempts": 3, "initial": "PT2S" },
+      "next": "route_by_amount"
+    },
+    "manual_entry": {
+      "type": "human_task",
+      "title": "Enter receipt details manually",
+      "assignee": { "user": "$.input.employee_id" },
+      "form": {
+        "fields": [
+          { "name": "merchant", "type": "text", "required": true },
+          { "name": "date", "type": "date", "required": true },
+          { "name": "total_amount", "type": "number", "required": true },
+          { "name": "currency", "type": "text", "required": true },
+          {
+            "name": "category",
+            "type": "select",
+            "options": ["travel", "meals", "lodging", "equipment", "software", "other"]
+          }
+        ]
+      },
+      "outcomes": ["submitted"],
+      "save_as": "expense",
+      "next": { "submitted": "route_by_amount" }
+    },
+    "route_by_amount": {
+      "type": "condition",
+      "expr": { ">": [{ "var": "vars.expense.total_amount" }, 5000] },
+      "next": { "true": "finance_approval", "false": "manager_approval" }
+    },
+    "finance_approval": {
+      "type": "human_task",
+      "title": "Finance approval (amount > 5000)",
+      "assignee": { "role": "finance" },
+      "outcomes": ["approved", "rejected"],
+      "next": { "approved": "manager_approval", "rejected": "notify_rejected" }
+    },
+    "manager_approval": {
+      "type": "human_task",
+      "title": "Approve expense",
+      "assignee": { "role": "manager_of", "of": "$.input.employee_id" },
+      "outcomes": ["approved", "rejected"],
+      "sla": { "after": "PT72H", "action": "escalate", "to": { "role": "skip_level_of", "of": "$.input.employee_id" } },
+      "next": { "approved": "pay", "rejected": "notify_rejected" }
+    },
+    "pay": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/payments",
+      "body": {
+        "employee_id": "$.input.employee_id",
+        "amount": "$.vars.expense.total_amount",
+        "currency": "$.vars.expense.currency",
+        "merchant": "$.vars.expense.merchant"
+      },
+      "retry": { "max_attempts": 5, "initial": "PT2S" },
+      "next": "notify_paid"
+    },
+    "notify_paid": { "type": "email", "to": "$.input.employee_id", "template": "expense_paid", "next": "done" },
+    "notify_rejected": {
+      "type": "email",
+      "to": "$.input.employee_id",
+      "template": "expense_rejected",
+      "next": "rejected"
+    },
+    "done": { "type": "end" },
+    "rejected": { "type": "end", "result": { "approved": false } }
+  }
+}

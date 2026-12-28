@@ -1,0 +1,41 @@
+{
+  "key": "chaos_onboarding",
+  "name": "Chaos onboarding (6 steps, 4 external effects)",
+  "start": "prepare",
+  "steps": {
+    "prepare": {
+      "type": "set_vars",
+      "vars": { "employee": "$.input.email", "seq": "$.input.seq" },
+      "next": "create_record"
+    },
+    "create_record": {
+      "type": "http",
+      "url": "${env.HRMS_URL}/chaos/records",
+      "body": { "email": "$.vars.employee", "seq": "$.vars.seq" },
+      "retry": { "max_attempts": 10, "initial": "PT0.2S", "max": "PT2S" },
+      "next": "order_laptop"
+    },
+    "order_laptop": {
+      "type": "http",
+      "url": "${env.HRMS_URL}/chaos/laptops",
+      "body": { "email": "$.vars.employee" },
+      "retry": { "max_attempts": 10, "initial": "PT0.2S", "max": "PT2S" },
+      "next": "create_account"
+    },
+    "create_account": {
+      "type": "http",
+      "url": "${env.HRMS_URL}/chaos/accounts",
+      "body": { "email": "$.vars.employee" },
+      "retry": { "max_attempts": 10, "initial": "PT0.2S", "max": "PT2S" },
+      "next": "enroll_payroll"
+    },
+    "enroll_payroll": {
+      "type": "http",
+      "url": "${env.HRMS_URL}/chaos/payroll",
+      "body": { "email": "$.vars.employee" },
+      "retry": { "max_attempts": 10, "initial": "PT0.2S", "max": "PT2S" },
+      "next": "done"
+    },
+    "done": { "type": "end" }
+  }
+}

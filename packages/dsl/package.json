@@ -1,0 +1,14 @@
+{
+  "name": "@flowforge/dsl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workflow DSL: Zod schemas, static validator, JSONLogic + path helpers (shared by api, worker and web)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./examples/*": "./examples/*"
+  },
+  "dependencies": {
+    "zod": "3.24.1"
+  }
+}

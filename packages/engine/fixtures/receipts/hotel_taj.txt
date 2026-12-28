@@ -1,0 +1,15 @@
+TAJ LANDS END
+Byramji Jeejeebhoy Road, Bandra West, Mumbai 400050
+GSTIN 27AAACT1234F1Z5
+
+TAX INVOICE                         No. TLE/24/118823
+Date: 2026-03-14
+Guest: Employee, Acme Corp
+
+Deluxe Room (1 night)                       6,500.00
+Breakfast                                     450.00
+CGST 6%                                       250.00
+SGST 6%                                       250.00
+-----------------------------------------------------
+TOTAL (INR)                                 7,450.00
+Paid by: Corporate card ****4421

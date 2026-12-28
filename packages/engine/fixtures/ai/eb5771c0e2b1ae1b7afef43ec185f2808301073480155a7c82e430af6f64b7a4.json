@@ -1,0 +1,24 @@
+{
+  "file": "hotel_taj.txt",
+  "note": "Hand-authored fixture in the OpenAI chat.completions format (not captured from a live model). Re-record with AI_MODE=record.",
+  "response": {
+    "id": "chatcmpl-fixture-1",
+    "object": "chat.completion",
+    "model": "llama-3.3-70b-versatile",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"merchant\": \"Taj Lands End\", \"date\": \"2026-03-14\", \"total_amount\": 7450.0, \"currency\": \"INR\", \"category\": \"lodging\", \"confidence\": 0.94}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 412,
+      "completion_tokens": 48,
+      "total_tokens": 460
+    }
+  }
+}

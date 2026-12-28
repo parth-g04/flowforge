@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-24T17:52:06.823Z",
+  "machine": "2 vCPU (Intel(R) Xeon(R) Processor @ 2.10GHz), node v22.23.5",
+  "instances": 1000,
+  "rows": [
+    {
+      "workers": 1,
+      "seconds": 14.12,
+      "instances_per_s": 70.8,
+      "steps_per_s": 425.1,
+      "p50_instance_ms": 13244,
+      "p95_instance_ms": 13813
+    },
+    {
+      "workers": 2,
+      "seconds": 14.17,
+      "instances_per_s": 70.6,
+      "steps_per_s": 423.3,
+      "p50_instance_ms": 13189,
+      "p95_instance_ms": 13528
+    },
+    {
+      "workers": 4,
+      "seconds": 14.19,
+      "instances_per_s": 70.5,
+      "steps_per_s": 423,
+      "p50_instance_ms": 13565,
+      "p95_instance_ms": 14073
+    },
+    {
+      "workers": 8,
+      "seconds": 17.42,
+      "instances_per_s": 57.4,
+      "steps_per_s": 344.4,
+      "p50_instance_ms": 16374,
+      "p95_instance_ms": 16781
+    }
+  ]
+}

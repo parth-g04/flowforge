@@ -1,0 +1,11 @@
+node_modules
+dist
+pnpm-lock.yaml
+docs/*.md
+infra/grafana/dashboards/*.json
+playwright-report
+test-results
+packages/engine/fixtures
+tests/chaos/out
+tests/bench/out
+*.md

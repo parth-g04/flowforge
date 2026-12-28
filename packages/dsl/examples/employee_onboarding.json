@@ -1,0 +1,84 @@
+{
+  "key": "employee_onboarding",
+  "name": "Employee Onboarding",
+  "version": 1,
+  "description": "Creates the employee record, then sets up IT account, laptop and payroll in parallel. Any failure compensates completed steps in reverse order.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "title": "Full name" },
+      "email": { "type": "string", "title": "Work email", "format": "email" },
+      "department": { "type": "string", "title": "Department", "enum": ["engineering", "sales", "finance", "hr"] },
+      "start_date": { "type": "string", "title": "Start date", "format": "date" },
+      "laptop_model": {
+        "type": "string",
+        "title": "Laptop",
+        "enum": ["macbook-pro-14", "thinkpad-x1"],
+        "default": "thinkpad-x1"
+      }
+    },
+    "required": ["name", "email", "department"]
+  },
+  "start": "create_employee_record",
+  "steps": {
+    "create_employee_record": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/employees",
+      "body": { "name": "$.input.name", "email": "$.input.email", "department": "$.input.department" },
+      "retry": { "max_attempts": 3, "initial": "PT1S" },
+      "compensate": "delete_employee_record",
+      "save_as": "employee",
+      "next": "provision"
+    },
+    "provision": {
+      "type": "parallel",
+      "branches": ["create_it_account", "order_laptop", "setup_payroll"],
+      "join": "all",
+      "next": "welcome_email"
+    },
+    "create_it_account": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/it/accounts",
+      "body": { "email": "$.input.email" },
+      "retry": { "max_attempts": 3, "initial": "PT1S" },
+      "compensate": "disable_it_account"
+    },
+    "order_laptop": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/laptops/order",
+      "body": { "email": "$.input.email", "model": "$.input.laptop_model" },
+      "retry": { "max_attempts": 3, "initial": "PT1S" },
+      "compensate": "cancel_laptop_order"
+    },
+    "setup_payroll": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/payroll/enroll",
+      "body": { "email": "$.input.email", "department": "$.input.department" },
+      "retry": { "max_attempts": 2, "initial": "PT1S" }
+    },
+    "welcome_email": { "type": "email", "to": "$.input.email", "template": "welcome", "next": "done" },
+    "done": { "type": "end" },
+    "delete_employee_record": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/employees/delete",
+      "body": { "email": "$.input.email" }
+    },
+    "disable_it_account": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/it/accounts/disable",
+      "body": { "email": "$.input.email" }
+    },
+    "cancel_laptop_order": {
+      "type": "http",
+      "method": "POST",
+      "url": "${env.HRMS_URL}/laptops/cancel",
+      "body": { "email": "$.input.email" }
+    }
+  }
+}
