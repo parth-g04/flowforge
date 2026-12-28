@@ -1,4 +1,4 @@
-import pino from 'pino';
+import { pino } from 'pino';
 
 /** The logging surface engine code needs (pino-compatible: `log.info({ ctx }, 'message')`). */
 export interface Log {
